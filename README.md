@@ -58,6 +58,39 @@ Para servir a versão compilada:
 npm run preview
 ```
 
+## Publicar gratuitamente no GitHub Pages
+
+O workflow [.github/workflows/deploy-pages.yml](./.github/workflows/deploy-pages.yml) instala as dependências com `npm ci`, executa os testes de unidade, verifica os tipos TypeScript, compila o site e publica o conteúdo de [dist/](./dist/). Ele roda a cada push na branch `main` e também pode ser iniciado manualmente pela aba **Actions**.
+
+1. Crie um repositório **público** no GitHub e envie este projeto para a branch `main`. O GitHub Pages está disponível para repositórios públicos no plano gratuito.
+2. No repositório, abra **Settings → Pages → Build and deployment → Source** e selecione **GitHub Actions**.
+3. Faça um push na `main` ou execute **Actions → Deploy to GitHub Pages → Run workflow**, selecionando `main`.
+4. Após a publicação, o endereço estará em **Settings → Pages** e no ambiente `github-pages`. Sem domínio próprio, normalmente será `https://SEU_USUARIO.github.io/NOME_DO_REPOSITORIO/`.
+
+Não é necessário criar uma branch `gh-pages`, versionar os arquivos compilados nem cadastrar um token pessoal: o workflow usa as permissões do `GITHUB_TOKEN` fornecido pelo GitHub Actions.
+
+### Configurar ihc.ricardinst.com.br
+
+Quando quiser usar o domínio próprio:
+
+1. Em **Settings → Pages → Custom domain**, informe `ihc.ricardinst.com.br` e salve.
+2. No provedor DNS que administra `ricardinst.com.br`, adicione o registro abaixo:
+
+   | Tipo  | Nome/Host | Destino/Valor           | TTL                |
+   | ----- | --------- | ----------------------- | ------------------ |
+   | CNAME | `ihc`     | `SEU_USUARIO.github.io` | Automático ou 3600 |
+
+   Substitua `SEU_USUARIO` pelo proprietário do repositório no GitHub (usuário ou organização). O destino é apenas o hostname, sem `https://` e sem o nome do repositório. Se o provedor pedir o nome completo, use `ihc.ricardinst.com.br` no campo Host.
+
+3. Aguarde a validação do DNS e a emissão do certificado em **Settings → Pages**. Habilite **Enforce HTTPS** quando a opção estiver disponível. A propagação do DNS e a disponibilidade do HTTPS podem levar até 24 horas.
+4. Acesse `https://ihc.ricardinst.com.br`.
+
+Como a publicação usa GitHub Actions, o domínio é configurado nas opções do GitHub Pages; um arquivo `CNAME` no código não substitui essa configuração e não é necessário.
+
+O build usa URLs relativas para carregar JavaScript, CSS, favicon e imagens, funcionando tanto em `/NOME_DO_REPOSITORIO/` quanto na raiz do domínio personalizado. As rotas usam hash (`#/calendario`, por exemplo), então não precisam de redirecionamentos de servidor nem de uma página 404 especial. Os dados locais salvos no endereço `github.io` não são transferidos automaticamente para o domínio próprio, pois cada origem tem seu próprio armazenamento.
+
+Referências: [workflows oficiais do GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages), [domínios personalizados e subdomínios](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) e [disponibilidade no GitHub Free](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
+
 ## Organização
 
 - [src/App.tsx](./src/App.tsx): navegação, sessão, persistência e estado global.
