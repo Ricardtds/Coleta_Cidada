@@ -36,7 +36,10 @@ export function HomePage({
         onClick={() => navigate('calendario')}
         aria-label={`Próxima coleta: ${next.display}. Ver calendário`}
       >
-        <img src="/assets/caminhao.jpg" alt="Caminhão verde de coleta" />
+        <img
+          src={`${import.meta.env.BASE_URL}assets/caminhao.jpg`}
+          alt="Caminhão verde de coleta"
+        />
         <div className="next-card-info">
           <h2>Próxima coleta</h2>
           <strong className="time-pill">
@@ -72,7 +75,10 @@ export function HomePage({
             Ver rastreamento <ChevronRight size={17} />
           </button>
         </div>
-        <img src="/assets/mapa.jpg" alt="Ilustração do trajeto do caminhão pelo bairro" />
+        <img
+          src={`${import.meta.env.BASE_URL}assets/mapa.jpg`}
+          alt="Ilustração do trajeto do caminhão pelo bairro"
+        />
       </section>
       <button className="city-notice" onClick={() => navigate('avisos')}>
         <HomeIcon size={32} />
@@ -176,7 +182,7 @@ export function CalendarPage({
         </button>
       )}
       <div className="calendar-next">
-        <img src="/assets/caminhao.jpg" alt="" />
+        <img src={`${import.meta.env.BASE_URL}assets/caminhao.jpg`} alt="" />
         <div>
           <h2>Próxima coleta:</h2>
           <strong className="time-pill">{next.display}</strong>

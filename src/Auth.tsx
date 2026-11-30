@@ -109,7 +109,7 @@ export default function Auth({ page, navigate, state, update, notify }: Props) {
       <main className="welcome-screen" id="main-content" tabIndex={-1}>
         <div className="welcome-image">
           <img
-            src="/assets/boas-vindas.jpg"
+            src={`${import.meta.env.BASE_URL}assets/boas-vindas.jpg`}
             alt="Caminhão de coleta passando por uma cidade verde e arborizada"
           />
         </div>
@@ -292,7 +292,10 @@ export default function Auth({ page, navigate, state, update, notify }: Props) {
               <small>ricardo@gmail.com · senha: coleta123</small>
             </div>
             <div className="signup-promo">
-              <img src="/assets/caminhao.jpg" alt="Caminhão de coleta seletiva" />
+              <img
+                src={`${import.meta.env.BASE_URL}assets/caminhao.jpg`}
+                alt="Caminhão de coleta seletiva"
+              />
               <div>
                 <h2>Novo por aqui?</h2>
                 <p>Crie sua conta em segundos</p>

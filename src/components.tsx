@@ -16,7 +16,7 @@ export function Brand() {
   return (
     <img
       className="brand"
-      src="/assets/marca.jpg"
+      src={`${import.meta.env.BASE_URL}assets/marca.jpg`}
       alt="Coleta Cidadã — Coleta de resíduos do seu município"
     />
   )
