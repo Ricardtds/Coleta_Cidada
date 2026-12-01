@@ -17,7 +17,14 @@ import {
   Truck,
 } from 'lucide-react'
 import { DemoNote, Modal, RouteMap } from './components'
-import { formatAddress, nextCollection, routeStops, schedule, type User } from './domain'
+import {
+  formatAddress,
+  nextCollection,
+  routeStops,
+  routeStopsForAddress,
+  schedule,
+  type User,
+} from './domain'
 
 export function HomePage({
   user,
@@ -238,8 +245,9 @@ export function TrackingPage({
   const atHome = tracking.step === 2
   const done = tracking.step === routeStops.length - 1
   const passedHome = tracking.step > 2 && !done
-  const currentAddress = routeStops[Math.min(tracking.step, routeStops.length - 1)]
-  const nextAddress = routeStops[Math.min(tracking.step + 1, routeStops.length - 1)]
+  const personalizedStops = routeStopsForAddress(address)
+  const currentAddress = personalizedStops[Math.min(tracking.step, personalizedStops.length - 1)]
+  const nextAddress = personalizedStops[Math.min(tracking.step + 1, personalizedStops.length - 1)]
   return (
     <div className="tracking-page">
       <div className="update-stamp">
@@ -323,11 +331,14 @@ export function TrackingPage({
 export function ItineraryPage({
   tracking,
   navigate,
+  address,
 }: {
   tracking: Tracking
   navigate: (route: string) => void
+  address: User['address']
 }) {
   const done = tracking.step === routeStops.length - 1
+  const personalizedStops = routeStopsForAddress(address)
   return (
     <div className="itinerary-page">
       <div className="info-box">
@@ -337,7 +348,7 @@ export function ItineraryPage({
         </span>
       </div>
       <ol className="itinerary-list">
-        {routeStops.map((stop, i) => {
+        {personalizedStops.map((stop, i) => {
           const passed = done || i < tracking.step
           const active = i === tracking.step && !done
           return (

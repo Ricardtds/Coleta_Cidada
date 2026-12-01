@@ -227,3 +227,9 @@ export const routeStops = [
   'Rua do Bosque',
   'Rua da Vitória',
 ]
+
+export function routeStopsForAddress(address: Address) {
+  return routeStops.map((stop) =>
+    stop === 'Rua da Matriz' ? formatAddress(address) : stop,
+  )
+}

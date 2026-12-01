@@ -184,7 +184,9 @@ export default function App() {
                   neighborhood={user.address.neighborhood}
                 />
               )}
-              {page === 'itinerario' && <ItineraryPage tracking={tracking} navigate={navigate} />}
+              {page === 'itinerario' && (
+                <ItineraryPage tracking={tracking} navigate={navigate} address={user.address} />
+              )}
               {page === 'perfil' && (
                 <Profile
                   user={user}
