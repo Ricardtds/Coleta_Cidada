@@ -6,6 +6,7 @@ export type Address = {
   complement: string
   neighborhood: string
   city: string
+  location?: { latitude: number; longitude: number }
 }
 export type User = {
   id: string
@@ -34,7 +35,7 @@ export type AppState = {
 }
 export const STORAGE_KEY = 'coleta-cidada:v1'
 export const defaultAddress: Address = {
-  street: 'Rua das Flores',
+  street: 'Rua da Matriz',
   number: '123',
   complement: 'Apto 45',
   neighborhood: 'Centro',
@@ -220,4 +221,9 @@ export const routeStops = [
   'Rua da Matriz',
   'Rua das Flores',
   'Rua Moreira Coelho',
+  'Rua da Estação',
+  'Rua do Mercado',
+  'Avenida Dois de Julho',
+  'Rua do Bosque',
+  'Rua da Vitória',
 ]

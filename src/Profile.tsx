@@ -5,6 +5,7 @@ import {
   CalendarDays,
   CircleHelp,
   Globe2,
+  LocateFixed,
   LogOut,
   Mail,
   MapPin,
@@ -365,6 +366,35 @@ export function AddressModal({
   notify: Props['notify']
 }) {
   const [error, setError] = useState('')
+  const [locating, setLocating] = useState(false)
+  const [gpsLocation, setGpsLocation] = useState(user.address.location)
+  const [locationMessage, setLocationMessage] = useState('')
+  function useCurrentLocation() {
+    if (!navigator.geolocation) {
+      setError('Este aparelho não disponibilizou o GPS para o aplicativo.')
+      return
+    }
+    setError('')
+    setLocationMessage('')
+    setLocating(true)
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const location = { latitude: coords.latitude, longitude: coords.longitude }
+        setGpsLocation(location)
+        setLocating(false)
+        setLocationMessage('Localização GPS recebida. Salve para enviar junto ao endereço.')
+      },
+      (positionError) => {
+        setLocating(false)
+        setError(
+          positionError.code === positionError.PERMISSION_DENIED
+            ? 'Permita o acesso à localização para usar o GPS.'
+            : 'Não foi possível obter sua localização agora.',
+        )
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    )
+  }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
@@ -374,6 +404,7 @@ export function AddressModal({
       complement: String(data.get('complement')).trim(),
       neighborhood: String(data.get('neighborhood')).trim(),
       city: String(data.get('city')).trim(),
+      location: gpsLocation,
     }
     if (!address.street || !address.number || !address.neighborhood || !address.city) {
       setError('Preencha rua, número, bairro e cidade.')
@@ -431,9 +462,18 @@ export function AddressModal({
             autoComplete="address-level2"
           />
         </label>
+        <button className="button soft small gps-button" type="button" onClick={useCurrentLocation} disabled={locating}>
+          <LocateFixed size={19} />
+          {locating ? 'Obtendo localização…' : 'Usar minha localização'}
+        </button>
+        {locationMessage && (
+          <p className="gps-message" role="status">
+            {locationMessage}
+          </p>
+        )}
         <p className="helper-text">
-          O endereço personaliza a demonstração. A programação e a rota são exemplos, sem consulta
-          aos serviços do município.
+          O GPS envia suas coordenadas junto ao endereço. A programação e a rota são exemplos, sem
+          consulta aos serviços do município.
         </p>
         {error && (
           <p className="form-error" role="alert">
