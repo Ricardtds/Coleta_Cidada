@@ -230,7 +230,7 @@ export function RouteMap({ step = 0, address }: { step?: number; address?: strin
   ] as const
   const positionIndexes = [0, 3, 6, 7, 8, 9, 10, 11, 12, 13]
   const positions = positionIndexes.map((index) => {
-    const [x, y] = routePoints[index]
+    const [x, y] = routePoints[index]!
     return { x, y }
   })
   const position = positions[Math.min(step, positions.length - 1)]!
