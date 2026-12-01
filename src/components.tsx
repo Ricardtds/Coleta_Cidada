@@ -11,6 +11,7 @@ import {
   Truck,
   Check,
 } from 'lucide-react'
+import { routeStops } from './domain'
 
 export function Brand() {
   return (
@@ -210,20 +211,51 @@ export function Modal({
     </dialog>
   )
 }
-export function RouteMap({ step = 0 }: { step?: number }) {
-  const positions = [
-    { x: 189, y: 159 },
-    { x: 259, y: 151 },
-    { x: 320, y: 130 },
-    { x: 370, y: 91 },
+export function RouteMap({ step = 0, address }: { step?: number; address?: string }) {
+  const routePoints = [
+    [49, 204],
+    [115, 196],
+    [118, 174],
+    [179, 162],
+    [237, 157],
+    [251, 149],
+    [316, 138],
+    [316, 108],
+    [369, 96],
+    [370, 74],
+    [370, 45],
+    [300, 32],
+    [190, 30],
+    [120, 72],
+  ] as const
+  const positionIndexes = [0, 3, 6, 7, 8, 9, 10, 11, 12, 13]
+  const positions = positionIndexes.map((index) => {
+    const [x, y] = routePoints[index]
+    return { x, y }
+  })
+  const position = positions[Math.min(step, positions.length - 1)]!
+  const passedPath = routePoints
+    .slice(0, positionIndexes[Math.min(step, positionIndexes.length - 1)]! + 1)
+    .map(([x, y], index) => `${index === 0 ? 'M' : 'L'}${x} ${y}`)
+    .join(' ')
+  const streetLabels = [
+    { index: 0, x: 8, y: 225 },
+    { index: 1, x: 132, y: 178 },
+    { index: 2, x: 324, y: 154 },
+    { index: 3, x: 322, y: 121 },
+    { index: 4, x: 360, y: 108 },
+    { index: 5, x: 375, y: 68 },
+    { index: 6, x: 375, y: 39 },
+    { index: 7, x: 305, y: 20 },
+    { index: 8, x: 195, y: 19 },
+    { index: 9, x: 125, y: 60 },
   ]
-  const position = positions[Math.min(step, 3)]!
   return (
     <div className="route-map">
       <svg
         viewBox="0 0 460 260"
         role="img"
-        aria-label={`Mapa ilustrativo: caminhão na etapa ${step + 1} de 4 da rota simulada do bairro Centro`}
+        aria-label={`Mapa ilustrativo: caminhão na etapa ${step + 1} de ${routeStops.length} da rota simulada do bairro Centro`}
       >
         <defs>
           <pattern
@@ -244,27 +276,55 @@ export function RouteMap({ step = 0 }: { step?: number }) {
         />
         <path d="M70-20 168 280M280-20 196 280M379-20 447 280" stroke="white" strokeWidth="9" />
         <path
-          d="M49 204 115 196 118 174 179 162 237 157 251 149 316 138 316 108 369 96 370 74"
+          d="M49 204 115 196 118 174 179 162 237 157 251 149 316 138 316 108 369 96 370 74 370 45 300 32 190 30 120 72"
           fill="none"
           stroke="white"
           strokeWidth="12"
           strokeLinejoin="round"
         />
+        {streetLabels.map(({ index, x, y }) => (
+          <text
+            key={routeStops[index]}
+            x={x}
+            y={y}
+            fill="#3e6650"
+            fontSize="7"
+            fontWeight="700"
+            fontFamily="sans-serif"
+            paintOrder="stroke"
+            stroke="white"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            {routeStops[index]}
+          </text>
+        ))}
         <path
-          d="M49 204 115 196 118 174 179 162 237 157 251 149 316 138 316 108 369 96 370 74"
+          d="M49 204 115 196 118 174 179 162 237 157 251 149 316 138 316 108 369 96 370 74 370 45 300 32 190 30 120 72"
           fill="none"
           stroke="#12b734"
           strokeWidth="7"
           strokeLinejoin="round"
         />
-        <circle cx="49" cy="204" r="10" fill="#0dbb43" stroke="white" strokeWidth="4" />
         <path
-          d="M370 37c-24 0-22 26 0 47 22-21 24-47 0-47"
-          fill="#40b818"
-          stroke="white"
-          strokeWidth="3"
+          d={passedPath}
+          fill="none"
+          stroke="#8a9aaa"
+          strokeWidth="7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         />
-        <circle cx="370" cy="54" r="7" fill="white" />
+        <circle cx="49" cy="204" r="10" fill="#0dbb43" stroke="white" strokeWidth="4" />
+        <g aria-label="Casa do usuário">
+          <circle cx="316" cy="138" r="25" fill="#fff" stroke="#40b818" strokeWidth="3" />
+          <path d="m301 139 15-13 15 13v14h-30z" fill="#40b818" />
+          <path d="m298 139 18-16 18 16" fill="none" stroke="#087b2a" strokeWidth="3" />
+          <rect x="312" y="144" width="8" height="9" fill="white" />
+          <text x="346" y="135" fill="#315d43" fontSize="10" fontWeight="700" fontFamily="sans-serif">
+            SUA CASA
+          </text>
+        </g>
         <g
           className="map-truck"
           style={{ transform: `translate(${position.x}px, ${position.y}px)` }}
@@ -297,7 +357,7 @@ export function RouteMap({ step = 0 }: { step?: number }) {
       </svg>
       <span className="map-label">
         <span className="live-dot" />
-        Rota demonstrativa
+        {step > 2 ? 'Destino: final da rota' : address ? 'Destino: sua casa' : 'Rota demonstrativa'}
       </span>
     </div>
   )

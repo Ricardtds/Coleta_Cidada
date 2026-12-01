@@ -11,7 +11,7 @@ import {
 } from './CollectionPages'
 import { NoticesPage, ServicesPage } from './CommunityPages'
 import Profile, { AddressModal } from './Profile'
-import { loadState, notices, STORAGE_KEY, type AppState } from './domain'
+import { loadState, notices, routeStops, STORAGE_KEY, type AppState } from './domain'
 
 const publicPages = ['boas-vindas', 'entrar', 'cadastro']
 const privatePages = [
@@ -94,7 +94,11 @@ export default function App() {
     if (tracking.loading) return
     setTracking((t) => ({ ...t, loading: true }))
     trackingTimer.current = setTimeout(() => {
-      setTracking((t) => ({ step: (t.step + 1) % 4, loading: false, updatedAt: new Date() }))
+      setTracking((t) => ({
+        step: t.step >= routeStops.length - 1 ? 0 : t.step + 1,
+        loading: false,
+        updatedAt: new Date(),
+      }))
       notify('Localização simulada atualizada.')
     }, 650)
   }
@@ -160,7 +164,9 @@ export default function App() {
                   ) : page === 'rastreamento' ? (
                     <>
                       <Truck size={18} />
-                      {tracking.step === 3 ? 'Rota concluída' : 'Caminhão em operação'}
+                      {tracking.step === routeStops.length - 1
+                        ? 'Rota concluída'
+                        : 'Caminhão em operação'}
                     </>
                   ) : undefined
                 }
@@ -174,6 +180,7 @@ export default function App() {
                   tracking={tracking}
                   updateLocation={updateLocation}
                   navigate={navigate}
+                  address={user.address}
                   neighborhood={user.address.neighborhood}
                 />
               )}

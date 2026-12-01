@@ -304,6 +304,14 @@ img {
   color: var(--muted);
   line-height: 1.6;
 }
+.gps-button {
+  margin-top: 4px;
+}
+.gps-message {
+  color: #176146;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
 .centered {
   text-align: center;
 }
@@ -1089,15 +1097,39 @@ img {
 .update-stamp {
   display: inline-flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   background: #dfedfb;
   border-radius: 14px;
   padding: 11px 15px;
   font-size: 0.87rem;
   margin-bottom: 20px;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 .update-stamp > svg {
   color: var(--green);
+}
+.update-time {
+  white-space: nowrap;
+}
+.current-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 190px;
+  padding-left: 10px;
+  border-left: 1px solid #b9d2e3;
+  color: #557487;
+  font-size: 0.75rem;
+}
+.current-location > svg {
+  flex-shrink: 0;
+}
+.current-location > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .route-map {
   border-radius: 25px;
@@ -1170,6 +1202,11 @@ img {
   white-space: nowrap;
   background: #fff;
 }
+.status-pill.collection-passed {
+  color: #176146;
+  border-color: #8dc7a3;
+  background: #e7f4e8;
+}
 .tracking-details {
   margin: 0 23px 18px;
 }
@@ -1200,6 +1237,22 @@ img {
   display: block;
   margin-top: 2px;
 }
+.collection-status .detail-icon {
+  background: #e3f4e9;
+  color: #16854f;
+}
+.collection-status strong,
+.collection-status .eta,
+.collection-status .tracking-state {
+  color: #16854f;
+}
+.tracking-state {
+  display: block;
+  color: #087544;
+  font-size: 0.79rem;
+  font-weight: 600;
+  margin-top: 4px;
+}
 .tracking-page > .button {
   width: 90%;
   margin: 0 auto 15px;
@@ -1229,7 +1282,7 @@ img {
   background: #dce7df;
 }
 .itinerary-list li.passed::after {
-  background: #83c5a0;
+  background: #aebdca;
 }
 .stop-dot {
   width: 42px;
@@ -1247,9 +1300,15 @@ img {
   font-weight: 650;
 }
 .passed .stop-dot {
-  background: #e1f4e5;
-  border-color: #97cca6;
-  color: #16854f;
+  background: #e8eef3;
+  border-color: #afbecb;
+  color: #617587;
+}
+.passed h2 {
+  color: #617587;
+}
+.passed p {
+  color: #718292;
 }
 .current .stop-dot {
   background: var(--green);
@@ -2037,6 +2096,9 @@ img {
   }
   .welcome-content h1 {
     font-size: 2.4rem;
+  }
+  .current-location {
+    max-width: 135px;
   }
   .heading-spark {
     right: 2%;

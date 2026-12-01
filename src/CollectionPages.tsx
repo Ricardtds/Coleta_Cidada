@@ -226,32 +226,48 @@ export function TrackingPage({
   tracking,
   updateLocation,
   navigate,
+  address,
   neighborhood,
 }: {
   tracking: Tracking
   updateLocation: () => void
   navigate: (route: string) => void
+  address: User['address']
   neighborhood: string
 }) {
-  const done = tracking.step === 3
+  const atHome = tracking.step === 2
+  const done = tracking.step === routeStops.length - 1
+  const passedHome = tracking.step > 2 && !done
+  const currentAddress = routeStops[Math.min(tracking.step, routeStops.length - 1)]
+  const nextAddress = routeStops[Math.min(tracking.step + 1, routeStops.length - 1)]
   return (
     <div className="tracking-page">
       <div className="update-stamp">
         <RefreshCw size={19} />
-        <span>
+        <span className="update-time">
           Última atualização:{' '}
           <strong>
             {tracking.updatedAt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
           </strong>
         </span>
+        <span className="current-location" aria-label={`Local atual: ${currentAddress}`}>
+          <MapPin size={15} />
+          <span>Local: {currentAddress}</span>
+        </span>
       </div>
-      <RouteMap step={tracking.step} />
+      <RouteMap step={tracking.step} address={formatAddress(address)} />
       <div className="route-banner">
         <Truck size={32} />
         <strong>Linha do bairro {neighborhood}</strong>
-        <span className="status-pill">
+        <span className={`status-pill ${passedHome || done ? 'collection-passed' : ''}`}>
           <span className="live-dot" />
-          {done ? 'Concluída' : 'Simulação'}
+          {done
+            ? 'Rota concluída'
+            : passedHome
+              ? 'Já passou da sua casa'
+              : atHome
+                ? 'Na sua casa'
+                : 'A caminho'}
         </span>
       </div>
       <div className="tracking-details" aria-live="polite">
@@ -260,19 +276,31 @@ export function TrackingPage({
             <MapPin size={31} />
           </span>
           <span>
-            <strong>{done ? 'Última rua:' : 'Próxima rua:'}</strong>
-            <span className="detail-value">{routeStops[Math.min(tracking.step + 2, 4)]}</span>
+            <strong>Próxima rua:</strong>
+            <span className="detail-value">{nextAddress}</span>
           </span>
         </div>
-        <div>
+        <div className={passedHome || done ? 'collection-status' : ''}>
           <span className="detail-icon">
             <Clock3 size={31} />
           </span>
           <span>
-            <strong>{done ? 'Status da rota:' : 'Previsão de chegada:'}</strong>
+            <strong>
+              {passedHome || done ? 'Status da coleta:' : 'Previsão até sua casa:'}
+            </strong>
             <span className="eta">
-              {done ? 'Coleta concluída' : `${[12, 8, 4][tracking.step]} min`}
+              {done
+                ? 'Coleta realizada'
+                : atHome
+                  ? 'Chegou agora'
+                  : passedHome
+                    ? 'Coleta realizada'
+                    : `${[12, 8][tracking.step]} min`}
             </span>
+            {atHome && <span className="tracking-state">O caminhão está no seu endereço.</span>}
+            {(passedHome || done) && (
+              <span className="tracking-state">A coleta já foi realizada na sua casa.</span>
+            )}
           </span>
         </div>
       </div>
@@ -281,7 +309,11 @@ export function TrackingPage({
       </button>
       <button className="button blue" disabled={tracking.loading} onClick={updateLocation}>
         <RefreshCw size={21} className={tracking.loading ? 'spinning' : ''} />
-        {tracking.loading ? 'Atualizando…' : done ? 'Reiniciar simulação' : 'Atualizar localização'}
+        {tracking.loading
+          ? 'Atualizando…'
+          : done
+            ? 'Reiniciar simulação'
+            : 'Atualizar localização'}
       </button>
       <DemoNote>Rastreamento simulado. Atualize para avançar a rota.</DemoNote>
     </div>
@@ -295,20 +327,21 @@ export function ItineraryPage({
   tracking: Tracking
   navigate: (route: string) => void
 }) {
+  const done = tracking.step === routeStops.length - 1
   return (
     <div className="itinerary-page">
       <div className="info-box">
         <Route size={25} />
         <span>
-          Trajeto de demonstração com <strong>5 pontos de coleta</strong>.
+          Trajeto de demonstração com <strong>{routeStops.length} pontos de coleta</strong>, em rota aberta.
         </span>
       </div>
       <ol className="itinerary-list">
         {routeStops.map((stop, i) => {
-          const passed = i < tracking.step + 1 || tracking.step === 3
-          const active = i === tracking.step + 1 && tracking.step !== 3
+          const passed = done || i < tracking.step
+          const active = i === tracking.step && !done
           return (
-            <li key={stop} className={passed ? 'passed' : active ? 'current' : ''}>
+            <li key={`${stop}-${i}`} className={passed ? 'passed' : active ? 'current' : ''}>
               <span className="stop-dot">
                 {passed ? <Check size={19} /> : active ? <Truck size={20} /> : i + 1}
               </span>
