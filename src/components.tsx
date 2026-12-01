@@ -212,6 +212,9 @@ export function Modal({
   )
 }
 export function RouteMap({ step = 0, address }: { step?: number; address?: string }) {
+  const displayRouteStops = routeStops.map((stop) =>
+    stop === 'Rua da Matriz' && address ? address : stop,
+  )
   const routePoints = [
     [49, 204],
     [115, 196],
@@ -284,7 +287,7 @@ export function RouteMap({ step = 0, address }: { step?: number; address?: strin
         />
         {streetLabels.map(({ index, x, y }) => (
           <text
-            key={routeStops[index]}
+            key={displayRouteStops[index]}
             x={x}
             y={y}
             fill="#3e6650"
@@ -297,7 +300,7 @@ export function RouteMap({ step = 0, address }: { step?: number; address?: strin
             strokeLinecap="round"
             strokeLinejoin="round"
           >
-            {routeStops[index]}
+            {displayRouteStops[index]}
           </text>
         ))}
         <path

@@ -18,7 +18,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { Modal, RowButton, Toggle } from './components'
-import { validEmail, type AppState, type User } from './domain'
+import { validEmail, type Address, type AppState, type User } from './domain'
 
 type Props = {
   user: User
@@ -369,7 +369,14 @@ export function AddressModal({
   const [locating, setLocating] = useState(false)
   const [gpsLocation, setGpsLocation] = useState(user.address.location)
   const [locationMessage, setLocationMessage] = useState('')
+  const [formAddress, setFormAddress] = useState<Address>(user.address)
   function useCurrentLocation() {
+    if (!window.isSecureContext && window.location.hostname !== 'localhost') {
+      setError(
+        'O GPS do celular exige HTTPS. Abra o aplicativo por um endereço https:// ou publique-o em um domínio seguro.',
+      )
+      return
+    }
     if (!navigator.geolocation) {
       setError('Este aparelho não disponibilizou o GPS para o aplicativo.')
       return
@@ -378,11 +385,42 @@ export function AddressModal({
     setLocationMessage('')
     setLocating(true)
     navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
+      async ({ coords }) => {
         const location = { latitude: coords.latitude, longitude: coords.longitude }
         setGpsLocation(location)
-        setLocating(false)
-        setLocationMessage('Localização GPS recebida. Salve para enviar junto ao endereço.')
+        try {
+          const query = new URLSearchParams({
+            lat: String(coords.latitude),
+            lon: String(coords.longitude),
+            format: 'jsonv2',
+            addressdetails: '1',
+            'accept-language': 'pt-BR',
+          })
+          const response = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?${query.toString()}`,
+            { headers: { Accept: 'application/json' } },
+          )
+          if (!response.ok) throw new Error('Falha ao consultar o endereço')
+          const data = (await response.json()) as {
+            address?: Record<string, string | undefined>
+          }
+          const address = data.address
+          if (!address) throw new Error('Endereço não encontrado')
+          setFormAddress((current) => ({
+            ...current,
+            street: address.road || address.pedestrian || current.street,
+            number: address.house_number || current.number,
+            neighborhood:
+              address.suburb || address.neighbourhood || address.quarter || current.neighborhood,
+            city: address.city || address.town || address.village || current.city,
+            location,
+          }))
+          setLocationMessage('Endereço preenchido pela localização. Confira os campos e salve.')
+        } catch {
+          setLocationMessage('Localização recebida, mas não foi possível preencher o endereço automaticamente.')
+        } finally {
+          setLocating(false)
+        }
       },
       (positionError) => {
         setLocating(false)
@@ -394,6 +432,9 @@ export function AddressModal({
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     )
+  }
+  function updateField(field: Exclude<keyof Address, 'location'>, value: string) {
+    setFormAddress((current) => ({ ...current, [field]: value }))
   }
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -421,7 +462,8 @@ export function AddressModal({
           Rua
           <input
             name="street"
-            defaultValue={user.address.street}
+            value={formAddress.street}
+            onChange={(event) => updateField('street', event.target.value)}
             required
             maxLength={100}
             autoComplete="address-line1"
@@ -430,13 +472,20 @@ export function AddressModal({
         <div className="form-columns">
           <label>
             Número
-            <input name="number" defaultValue={user.address.number} required maxLength={12} />
+            <input
+              name="number"
+              value={formAddress.number}
+              onChange={(event) => updateField('number', event.target.value)}
+              required
+              maxLength={12}
+            />
           </label>
           <label>
             Complemento
             <input
               name="complement"
-              defaultValue={user.address.complement}
+              value={formAddress.complement}
+              onChange={(event) => updateField('complement', event.target.value)}
               placeholder="Opcional"
               maxLength={50}
               autoComplete="address-line2"
@@ -447,7 +496,8 @@ export function AddressModal({
           Bairro
           <input
             name="neighborhood"
-            defaultValue={user.address.neighborhood}
+            value={formAddress.neighborhood}
+            onChange={(event) => updateField('neighborhood', event.target.value)}
             required
             maxLength={60}
           />
@@ -456,7 +506,8 @@ export function AddressModal({
           Cidade
           <input
             name="city"
-            defaultValue={user.address.city}
+            value={formAddress.city}
+            onChange={(event) => updateField('city', event.target.value)}
             required
             maxLength={60}
             autoComplete="address-level2"
